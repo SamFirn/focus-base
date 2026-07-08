@@ -1,0 +1,7 @@
+# per-install, never share these
+.focus-key
+.focus-secret
+tasks.json
+tasks.json.tmp
+server.log
+node_modules/

@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Focus — © 2026 Sam Firn. All rights reserved. Personal, non-commercial use with
+     attribution; not open-source. See LICENSE. https://github.com/SamFirn/focus-base -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Focus">
+<meta name="theme-color" content="#0f0f14">
+<link rel="apple-touch-icon" id="apple-icon">
+<link rel="manifest" id="pwa-manifest">
+<title>Focus</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#0f0f14;--bg2:#17171f;--bg3:#1e1e28;--bg4:#25252f;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --text:#f0f0f8;--text2:#8888a4;--text3:#55556a;
+  --accent:#6c63ff;--r:12px;--rs:8px;--nav:60px;
+  --hl-yellow:#ffd60a;--hl-green:#06d6a0;--hl-pink:#ff6b9d;
+  --hl-blue:#4cc9f0;--hl-purple:#c77dff;--hl-orange:#ff9f1c;--hl-red:#ef233c;--hl-white:#e0e0e0;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;font-size:15px;overscroll-behavior:none}
+#app{max-width:430px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.screen{display:none;flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nav) + 8px)}
+.screen.active{display:block}
+.topbar{display:flex;align-items:center;gap:10px;padding:0 16px;height:54px;background:var(--bg);border-bottom:.5px solid var(--border);flex-shrink:0;position:sticky;top:0;z-index:20}
+.topbar-title{font-size:17px;font-weight:600;flex:1;color:var(--text)}
+.topbar-btn{background:none;border:none;cursor:pointer;color:var(--text2);padding:6px;font-size:20px;border-radius:8px;display:flex;align-items:center;transition:background .15s}
+.topbar-btn:active{background:var(--bg3)}
+.nav{display:flex;border-top:.5px solid var(--border);background:var(--bg);height:var(--nav);flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;color:var(--text3);font-family:inherit;transition:color .15s}
+.nav-btn .ni{font-size:20px;line-height:1}
+.nav-btn.on{color:var(--accent)}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:12px 20px;border-radius:var(--r);background:var(--accent);color:#fff;border:none;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:opacity .15s;width:100%}
+.btn:active{opacity:.85}
+.btn-sm{padding:8px 14px;font-size:13px;width:auto;border-radius:var(--rs)}
+.btn-outline{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:none}
+.btn-danger{background:rgba(239,35,60,.15);color:#ef233c;border:1px solid rgba(239,35,60,.3)}
+.form-group{margin-bottom:14px}
+.form-group label{font-size:12px;font-weight:500;color:var(--text2);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.fi{width:100%;padding:11px 14px;font-size:14px;border-radius:var(--rs);background:var(--bg3);border:.5px solid var(--border2);color:var(--text);font-family:inherit;outline:none;appearance:none}
+.fi:focus{border-color:var(--accent)}
+.fi::placeholder{color:var(--text3)}
+textarea.fi{resize:none;min-height:80px}
+.modal-wrap{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:flex-end;justify-content:center}
+.modal-wrap.open{display:flex}
+.modal{background:var(--bg2);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:430px;border-top:.5px solid var(--border2);max-height:92dvh;overflow-y:auto}
+.modal-title{font-size:17px;font-weight:600;margin-bottom:18px;color:var(--text)}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--bg4);margin:0 auto 16px}
+#toast{position:fixed;bottom:calc(var(--nav) + 14px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);color:var(--text);font-size:13px;padding:10px 18px;border-radius:20px;border:.5px solid var(--border2);opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap;z-index:200}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.fab{position:fixed;bottom:calc(var(--nav) + 16px);right:20px;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;border:none;cursor:pointer;font-size:26px;display:flex;align-items:center;justify-content:center;z-index:50;box-shadow:0 4px 20px rgba(108,99,255,.4);transition:transform .15s}
+.fab:active{transform:scale(.93)}
+/* Today */
+.today-header{padding:20px 16px 12px}
+.today-date{font-size:13px;color:var(--text2);margin-bottom:2px}
+.today-title{font-size:26px;font-weight:700;color:var(--text)}
+.progress-row{display:flex;align-items:center;gap:12px;padding:0 16px 16px}
+.progress-ring-wrap{position:relative;width:56px;height:56px;flex-shrink:0}
+.progress-ring-wrap svg{transform:rotate(-90deg)}
+.progress-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--text)}
+.progress-info{flex:1}
+.progress-label{font-size:13px;font-weight:500;color:var(--text)}
+.progress-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.quick-add{display:flex;gap:8px;padding:0 16px 16px}
+.quick-add input{flex:1;padding:10px 14px;font-size:14px;border-radius:var(--rs);background:var(--bg3);border:.5px solid var(--border2);color:var(--text);font-family:inherit;outline:none}
+.quick-add input::placeholder{color:var(--text3)}
+.quick-add input:focus{border-color:var(--accent)}
+.section-title{font-size:12px;font-weight:600;color:var(--text2);padding:8px 16px 6px;text-transform:uppercase;letter-spacing:.6px}
+.event-item{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:.5px solid var(--border);cursor:pointer;transition:background .12s;position:relative}
+.event-item:last-child{border-bottom:none}
+.event-item:active{background:var(--bg2)}
+.event-hl{width:4px;border-radius:2px;flex-shrink:0;align-self:stretch;min-height:20px}
+.event-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.event-check.done{border-color:var(--accent);background:var(--accent)}
+.event-body{flex:1;min-width:0}
+.event-name{font-size:14px;font-weight:500;color:var(--text);line-height:1.3}
+.event-name.done{text-decoration:line-through;color:var(--text3)}
+.event-meta{font-size:12px;color:var(--text2);margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.event-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;text-transform:uppercase;letter-spacing:.3px}
+.priority-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+/* Week */
+.week-nav{display:flex;align-items:center;justify-content:space-between;padding:16px}
+.week-nav-btn{background:var(--bg3);border:.5px solid var(--border2);color:var(--text2);border-radius:var(--rs);padding:6px 12px;cursor:pointer;font-size:18px;font-family:inherit}
+.week-label{font-size:15px;font-weight:600;color:var(--text)}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 12px 16px}
+.week-day{background:var(--bg2);border-radius:var(--rs);padding:8px 4px;text-align:center;cursor:pointer;border:.5px solid var(--border);transition:all .15s;min-height:80px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.week-day.today{border-color:var(--accent);background:rgba(108,99,255,.08)}
+.week-day.selected{border-color:var(--accent);background:rgba(108,99,255,.15)}
+.week-day-name{font-size:9px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.3px}
+.week-day-num{font-size:15px;font-weight:600;color:var(--text)}
+.week-day.today .week-day-num{color:var(--accent)}
+.week-dots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:2px}
+.week-dot{width:5px;height:5px;border-radius:50%}
+.week-detail{padding:0 16px}
+/* Month */
+.month-nav{display:flex;align-items:center;justify-content:space-between;padding:16px}
+.month-label{font-size:17px;font-weight:600;color:var(--text)}
+.month-weekdays{display:grid;grid-template-columns:repeat(7,1fr);padding:0 12px 6px;gap:2px}
+.month-wday{font-size:10px;font-weight:600;color:var(--text3);text-align:center;text-transform:uppercase;padding:4px 0}
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;padding:0 12px 16px}
+.month-cell{aspect-ratio:1;border-radius:var(--rs);background:var(--bg2);border:.5px solid var(--border);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:4px 2px;transition:all .15s;overflow:hidden}
+.month-cell.today{border-color:var(--accent)}
+.month-cell.selected{background:rgba(108,99,255,.15);border-color:var(--accent)}
+.month-cell.other-month{opacity:.35}
+.month-cell-num{font-size:11px;font-weight:600;color:var(--text);line-height:1}
+.month-cell.today .month-cell-num{color:var(--accent)}
+.month-cell-dots{display:flex;flex-wrap:wrap;gap:1px;justify-content:center;margin-top:2px}
+.month-dot{width:4px;height:4px;border-radius:50%}
+.month-day-events{padding:0 16px}
+/* Year */
+.year-nav{display:flex;align-items:center;justify-content:space-between;padding:16px}
+.year-label{font-size:17px;font-weight:600;color:var(--text)}
+.year-heatmap{padding:0 12px 16px}
+.year-months{display:flex;flex-direction:column;gap:16px}
+.year-month-block{margin-bottom:4px}
+.year-month-name{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.year-month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.year-cell{aspect-ratio:1;border-radius:3px;cursor:pointer;border:.5px solid var(--border)}
+.year-cell.empty{background:transparent;border-color:transparent;cursor:default}
+.year-cell.has-events{border-color:transparent}
+/* Tasks */
+.filter-bar{display:flex;gap:6px;padding:12px 16px;overflow-x:auto}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-pill{padding:6px 12px;border-radius:20px;font-size:12px;font-weight:500;border:.5px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.filter-pill.active{background:rgba(108,99,255,.15);color:var(--accent);border-color:rgba(108,99,255,.4)}
+.tasks-list{padding:0 16px}
+/* Insights */
+.insight-card{background:var(--bg2);border-radius:var(--r);border:.5px solid var(--border);padding:16px;margin:0 16px 12px}
+.insight-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px}
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:flex;align-items:center;gap:10px}
+.bar-label{font-size:12px;color:var(--text2);width:70px;flex-shrink:0;text-align:right}
+.bar-track{flex:1;height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.bar-val{font-size:12px;color:var(--text2);width:30px;flex-shrink:0}
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut-legend{display:flex;flex-direction:column;gap:6px;flex:1}
+.donut-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2)}
+.donut-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat-box{background:var(--bg3);border-radius:var(--rs);padding:12px;text-align:center}
+.stat-val{font-size:24px;font-weight:700;color:var(--text)}
+.stat-lbl{font-size:11px;color:var(--text2);margin-top:3px}
+/* Add/Edit modal controls */
+.hl-picker{display:flex;gap:8px;flex-wrap:wrap}
+.hl-opt{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s;flex-shrink:0}
+.hl-opt.active{border-color:#fff;transform:scale(1.15)}
+.cat-opts{display:flex;gap:6px;flex-wrap:wrap}
+.cat-opt{padding:6px 12px;border-radius:20px;font-size:12px;border:.5px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .15s}
+.cat-opt.active{background:rgba(108,99,255,.15);color:var(--accent);border-color:rgba(108,99,255,.4)}
+.pri-opts{display:flex;gap:6px}
+.pri-opt{flex:1;padding:8px;border-radius:var(--rs);font-size:12px;font-weight:500;border:.5px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;text-align:center;transition:all .15s}
+.pri-opt.active.high{background:rgba(239,35,60,.15);color:#ef233c;border-color:rgba(239,35,60,.4)}
+.pri-opt.active.medium{background:rgba(255,159,28,.15);color:#ff9f1c;border-color:rgba(255,159,28,.4)}
+.pri-opt.active.low{background:rgba(6,214,160,.15);color:#06d6a0;border-color:rgba(6,214,160,.4)}
+.recur-opts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.recur-opt{padding:9px;border-radius:var(--rs);font-size:12px;font-weight:500;border:.5px solid var(--border2);background:var(--bg3);color:var(--text2);cursor:pointer;text-align:center;transition:all .15s}
+.recur-opt.active{background:rgba(108,99,255,.15);color:var(--accent);border-color:rgba(108,99,255,.4)}
+/* Settings */
+.settings-group{padding:0 16px;margin-top:20px;margin-bottom:4px}
+.settings-group-title{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.settings-card{background:var(--bg2);border-radius:var(--r);border:.5px solid var(--border);overflow:hidden;margin:0 16px 4px}
+.settings-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:.5px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-row.tappable{cursor:pointer;transition:background .12s}
+.settings-row.tappable:active{background:var(--bg3)}
+.s-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.s-label{flex:1;min-width:0}
+.s-label-main{font-size:14px;color:var(--text);font-weight:500}
+.s-label-sub{font-size:12px;color:var(--text3);margin-top:2px;line-height:1.4}
+.s-toggle{position:relative;width:44px;height:26px;flex-shrink:0}
+.s-toggle input{opacity:0;width:0;height:0;position:absolute}
+.s-toggle-track{position:absolute;inset:0;border-radius:13px;background:var(--bg4);border:.5px solid var(--border2);transition:background .2s}
+.s-toggle input:checked+.s-toggle-track{background:var(--accent);border-color:var(--accent)}
+.s-toggle-thumb{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.s-toggle input:checked~.s-toggle-thumb{transform:translateX(18px)}
+.s-chevron{color:var(--text3);font-size:16px;flex-shrink:0}
+.theme-selector{display:flex;gap:8px}
+.theme-opt{flex:1;padding:10px 6px;border-radius:var(--rs);border:.5px solid var(--border2);background:var(--bg3);display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;font-size:11px;color:var(--text3);transition:all .15s}
+.theme-opt.active{border-color:var(--accent);background:rgba(108,99,255,.1);color:var(--accent)}
+.theme-swatch{width:28px;height:28px;border-radius:50%}
+.accent-picker{display:flex;gap:8px;flex-wrap:wrap}
+.accent-opt{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s;flex-shrink:0}
+.accent-opt.active{border-color:#fff;transform:scale(1.15)}
+.tone-opts{display:flex;gap:6px;flex-wrap:wrap}
+.tone-opt{flex:1;min-width:80px;padding:10px 6px;border-radius:var(--rs);border:.5px solid var(--border2);background:var(--bg3);font-size:11px;color:var(--text3);cursor:pointer;text-align:center;transition:all .15s}
+.tone-opt.active{border-color:var(--accent);background:rgba(108,99,255,.1);color:var(--accent)}
+.tone-emoji{font-size:20px;display:block;margin-bottom:3px}
+/* PIN */
+#pin-screen{position:fixed;inset:0;background:var(--bg);z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+#pin-screen.show{display:flex}
+.pin-title{font-size:20px;font-weight:600;color:var(--text)}
+.pin-sub{font-size:13px;color:var(--text2)}
+.pin-dots{display:flex;gap:14px}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);transition:all .2s}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+.pin-key{width:72px;height:72px;border-radius:50%;background:var(--bg2);border:.5px solid var(--border2);font-size:22px;font-weight:500;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;transition:all .15s}
+.pin-key:active{background:var(--bg3);transform:scale(.94)}
+.pin-key.del{font-size:18px;color:var(--text2)}
+.pin-key.empty{background:transparent;border-color:transparent;cursor:default}
+.pin-error{font-size:13px;color:#ef233c;min-height:18px}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TODAY -->
+<div id="s-today" class="screen active">
+  <div class="topbar">
+    <div class="topbar-title" id="today-topbar">Today</div>
+    <button class="topbar-btn" onclick="go('insights')">📊</button>
+    <button class="topbar-btn" onclick="go('settings')">⚙️</button>
+  </div>
+  <div class="today-header">
+    <div class="today-date" id="today-date-label"></div>
+    <div class="today-title" id="today-greeting"></div>
+  </div>
+  <div class="progress-row">
+    <div class="progress-ring-wrap">
+      <svg width="56" height="56" viewBox="0 0 56 56">
+        <circle cx="28" cy="28" r="23" fill="none" stroke="var(--bg3)" stroke-width="5"/>
+        <circle id="progress-circle" cx="28" cy="28" r="23" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="144.5"/>
+      </svg>
+      <div class="progress-pct" id="progress-pct">0%</div>
+    </div>
+    <div class="progress-info">
+      <div class="progress-label" id="progress-label">No tasks today</div>
+      <div class="progress-sub" id="progress-sub">Add something to get started</div>
+    </div>
+  </div>
+  <div class="quick-add">
+    <input type="text" id="quick-input" placeholder="Quick add a task for today…" onkeydown="if(event.key==='Enter')quickAdd()">
+    <button class="btn btn-sm" onclick="quickAdd()" style="width:auto">+</button>
+  </div>
+  <div class="section-title">Tasks</div>
+  <div id="today-list"></div>
+  <div style="height:80px"></div>
+</div>
+
+<!-- WEEK -->
+<div id="s-week" class="screen">
+  <div class="topbar"><div class="topbar-title">Week</div></div>
+  <div class="week-nav">
+    <button class="week-nav-btn" onclick="shiftWeek(-1)">‹</button>
+    <div class="week-label" id="week-label"></div>
+    <button class="week-nav-btn" onclick="shiftWeek(1)">›</button>
+  </div>
+  <div class="week-grid" id="week-grid"></div>
+  <div class="section-title" id="week-detail-title">Select a day</div>
+  <div class="week-detail" id="week-detail"></div>
+  <div style="height:80px"></div>
+</div>
+
+<!-- MONTH -->
+<div id="s-month" class="screen">
+  <div class="topbar"><div class="topbar-title">Month</div></div>
+  <div class="month-nav">
+    <button class="week-nav-btn" onclick="shiftMonth(-1)">‹</button>
+    <div class="month-label" id="month-label"></div>
+    <button class="week-nav-btn" onclick="shiftMonth(1)">›</button>
+  </div>
+  <div class="month-weekdays" id="month-weekdays"></div>
+  <div class="month-grid" id="month-grid"></div>
+  <div class="section-title" id="month-detail-title" style="display:none">Events</div>
+  <div class="month-day-events" id="month-day-events"></div>
+  <div style="height:80px"></div>
+</div>
+
+<!-- YEAR -->
+<div id="s-year" class="screen">
+  <div class="topbar"><div class="topbar-title">Year</div></div>
+  <div class="year-nav">
+    <button class="week-nav-btn" onclick="shiftYear(-1)">‹</button>
+    <div class="year-label" id="year-label"></div>
+    <button class="week-nav-btn" onclick="shiftYear(1)">›</button>
+  </div>
+  <div class="year-heatmap" id="year-heatmap"></div>
+  <div style="height:80px"></div>
+</div>
+
+<!-- TASKS -->
+<div id="s-tasks" class="screen">
+  <div class="topbar"><div class="topbar-title">All Tasks</div></div>
+  <div class="filter-bar" id="filter-bar"></div>
+  <div class="tasks-list" id="tasks-list"></div>
+  <div style="height:80px"></div>
+</div>
+
+<!-- INSIGHTS -->
+<div id="s-insights" class="screen">
+  <div class="topbar">
+    <button class="topbar-btn" onclick="go('today')" style="font-size:22px">←</button>
+    <div class="topbar-title">Insights</div>
+  </div>
+  <div style="padding:12px 0">
+    <div class="insight-card"><div class="insight-title">Time by category</div><div class="bar-chart" id="insight-bars"></div></div>
+    <div class="insight-card"><div class="insight-title">This week overview</div><div class="donut-wrap"><canvas id="donut-canvas" width="110" height="110"></canvas><div class="donut-legend" id="donut-legend"></div></div></div>
+    <div class="insight-card"><div class="insight-title">Stats</div><div class="stat-grid" id="insight-stats"></div></div>
+    <div class="insight-card"><div class="insight-title">Busiest days</div><div class="bar-chart" id="insight-days"></div></div>
+  </div>
+  <div style="height:80px"></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="s-settings" class="screen">
+  <div class="topbar">
+    <button class="topbar-btn" onclick="go('today')" style="font-size:22px">←</button>
+    <div class="topbar-title">Settings</div>
+  </div>
+  <div class="settings-group"><div class="settings-group-title">Appearance</div></div>
+  <div class="settings-card">
+    <div style="padding:14px 16px 4px;border-bottom:.5px solid var(--border)">
+      <div class="s-label-main" style="margin-bottom:10px">Theme</div>
+      <div class="theme-selector" style="padding:0 0 14px">
+        <div class="theme-opt active" id="theme-opt-dark" onclick="setTheme('dark',this)"><div class="theme-swatch" style="background:linear-gradient(135deg,#0f0f14,#6c63ff)"></div>Dark</div>
+        <div class="theme-opt" id="theme-opt-light" onclick="setTheme('light',this)"><div class="theme-swatch" style="background:linear-gradient(135deg,#f5f5fa,#6c63ff)"></div>Light</div>
+        <div class="theme-opt" id="theme-opt-system" onclick="setTheme('system',this)"><div class="theme-swatch" style="background:linear-gradient(135deg,#0f0f14 50%,#f5f5fa 50%)"></div>System</div>
+      </div>
+    </div>
+    <div style="padding:14px 16px">
+      <div class="s-label-main" style="margin-bottom:10px">Accent color</div>
+      <div class="accent-picker" id="accent-picker"></div>
+    </div>
+  </div>
+  <div class="settings-group" style="margin-top:20px"><div class="settings-group-title">App tone</div></div>
+  <div class="settings-card">
+    <div style="padding:14px 16px">
+      <div class="s-label-sub" style="margin-bottom:10px">Changes how the app greets you</div>
+      <div class="tone-opts" id="tone-opts"></div>
+    </div>
+  </div>
+  <div class="settings-group" style="margin-top:20px"><div class="settings-group-title">Notifications</div></div>
+  <div class="settings-card">
+    <div class="settings-row"><div class="s-icon" style="background:rgba(108,99,255,.15)">🔔</div><div class="s-label"><div class="s-label-main">Event reminders</div><div class="s-label-sub">Notify before events with a reminder set</div></div><label class="s-toggle"><input type="checkbox" id="notif-reminders" checked onchange="saveSetting('notif_reminders',this.checked)"><div class="s-toggle-track"></div><div class="s-toggle-thumb"></div></label></div>
+    <div class="settings-row"><div class="s-icon" style="background:rgba(6,214,160,.15)">📅</div><div class="s-label"><div class="s-label-main">Daily summary</div><div class="s-label-sub">Morning overview of today's tasks</div></div><label class="s-toggle"><input type="checkbox" id="notif-daily" onchange="saveSetting('notif_daily',this.checked)"><div class="s-toggle-track"></div><div class="s-toggle-thumb"></div></label></div>
+    <div class="settings-row"><div class="s-icon" style="background:rgba(255,107,157,.15)">✅</div><div class="s-label"><div class="s-label-main">Task completion</div><div class="s-label-sub">Celebrate when you finish all tasks</div></div><label class="s-toggle"><input type="checkbox" id="notif-complete" checked onchange="saveSetting('notif_complete',this.checked)"><div class="s-toggle-track"></div><div class="s-toggle-thumb"></div></label></div>
+    <div class="settings-row"><div class="s-icon" style="background:rgba(255,159,28,.15)">🔁</div><div class="s-label"><div class="s-label-main">Recurring event alerts</div></div><label class="s-toggle"><input type="checkbox" id="notif-recurring" onchange="saveSetting('notif_recurring',this.checked)"><div class="s-toggle-track"></div><div class="s-toggle-thumb"></div></label></div>
+  </div>
+  <div class="settings-group" style="margin-top:20px"><div class="settings-group-title" id="shared-title">Shared with your agent</div></div>
+  <div class="settings-card">
+    <div class="settings-row" style="flex-direction:column;align-items:stretch;gap:10px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="s-icon" style="background:rgba(108,99,255,.15)">✨</div>
+        <div class="s-label"><div class="s-label-main" id="proactive-title">Agent proactivity</div><div class="s-label-sub" id="proactive-sub">How much your agent chimes in</div></div>
+      </div>
+      <div id="proactive-opts" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+        <button class="tone-opt" data-lvl="0" onclick="setProactive(0)">Off</button>
+        <button class="tone-opt" data-lvl="1" onclick="setProactive(1)">Low</button>
+        <button class="tone-opt" data-lvl="2" onclick="setProactive(2)">Normal</button>
+        <button class="tone-opt" data-lvl="3" onclick="setProactive(3)">High</button>
+      </div>
+    </div>
+  </div>
+  <div class="settings-group" style="margin-top:20px"><div class="settings-group-title">Security</div></div>
+  <div class="settings-card">
+    <div class="settings-row tappable" onclick="togglePINSetting()"><div class="s-icon" style="background:rgba(239,35,60,.15)">🔒</div><div class="s-label"><div class="s-label-main">App PIN lock</div><div class="s-label-sub" id="pin-setting-sub">Require a 4-digit PIN to open the app</div></div><label class="s-toggle" onclick="event.stopPropagation()"><input type="checkbox" id="pin-toggle" onchange="togglePINSetting()"><div class="s-toggle-track"></div><div class="s-toggle-thumb"></div></label></div>
+    <div class="settings-row tappable" id="change-pin-row" style="display:none" onclick="openPINSetup('change')"><div class="s-icon" style="background:rgba(108,99,255,.15)">🔑</div><div class="s-label"><div class="s-label-main">Change PIN</div></div><span class="s-chevron">›</span></div>
+  </div>
+  <div class="settings-group" style="margin-top:20px"><div class="settings-group-title">Data</div></div>
+  <div class="settings-card">
+    <div class="settings-row tappable" onclick="exportData()"><div class="s-icon" style="background:rgba(76,201,240,.15)">📤</div><div class="s-label"><div class="s-label-main">Export tasks</div><div class="s-label-sub">Download all tasks as JSON</div></div><span class="s-chevron">›</span></div>
+    <div class="settings-row tappable" onclick="clearAllData()"><div class="s-icon" style="background:rgba(239,35,60,.1)">🗑️</div><div class="s-label"><div class="s-label-main" style="color:#ef233c">Clear all data</div><div class="s-label-sub">Delete all tasks — cannot be undone</div></div><span class="s-chevron" style="color:#ef233c">›</span></div>
+  </div>
+  <div style="padding:16px;text-align:center;font-size:12px;color:var(--text3)">Focus v1.0 · All data stored on your device</div>
+  <div style="height:80px"></div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn on" id="nav-today"    onclick="go('today')">   <div class="ni">☀️</div>Today</button>
+  <button class="nav-btn"    id="nav-week"     onclick="go('week')">    <div class="ni">📅</div>Week</button>
+  <button class="nav-btn"    id="nav-month"    onclick="go('month')">   <div class="ni">🗓️</div>Month</button>
+  <button class="nav-btn"    id="nav-year"     onclick="go('year')">    <div class="ni">📆</div>Year</button>
+  <button class="nav-btn"    id="nav-tasks"    onclick="go('tasks')">   <div class="ni">✅</div>Tasks</button>
+</div>
+</div>
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="openAddModal()">+</button>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-wrap" id="event-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">New Event</div>
+    <div class="form-group"><label>Name</label><input class="fi" type="text" id="ev-name" placeholder="What do you need to do?"></div>
+    <div class="form-group"><label>Date</label><input class="fi" type="date" id="ev-date"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label>Start time</label><input class="fi" type="time" id="ev-time"></div>
+      <div class="form-group"><label>End time</label><input class="fi" type="time" id="ev-time-end"></div>
+    </div>
+    <div class="form-group"><label>Category</label><div class="cat-opts" id="cat-opts"></div></div>
+    <div class="form-group"><label>Priority</label>
+      <div class="pri-opts">
+        <div class="pri-opt high" onclick="setPri('high',this)">🔴 High</div>
+        <div class="pri-opt medium active" onclick="setPri('medium',this)">🟡 Medium</div>
+        <div class="pri-opt low" onclick="setPri('low',this)">🟢 Low</div>
+      </div>
+    </div>
+    <div class="form-group"><label>Highlight color</label><div class="hl-picker" id="hl-picker"></div></div>
+    <div class="form-group"><label>Recurrence</label><div class="recur-opts" id="recur-opts"></div></div>
+    <div class="form-group" id="recur-end-wrap" style="display:none"><label>Repeat until</label><input class="fi" type="date" id="ev-recur-end"></div>
+    <div class="form-group"><label>Reminder</label>
+      <select class="fi" id="ev-reminder">
+        <option value="">No reminder</option>
+        <option value="0">At start time</option>
+        <option value="10">10 minutes before</option>
+        <option value="30">30 minutes before</option>
+        <option value="60">1 hour before</option>
+        <option value="1440">1 day before</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Notes</label><textarea class="fi" id="ev-notes" placeholder="Optional notes…"></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn btn-ghost btn-sm" onclick="closeModal('event-modal')" style="flex:1">Cancel</button>
+      <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteEvent()" style="display:none">Delete</button>
+      <button class="btn btn-sm" onclick="saveEvent()" style="flex:1">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN SCREEN -->
+<div id="pin-screen">
+  <div class="pin-title" id="pin-screen-title">Enter PIN</div>
+  <div class="pin-sub" id="pin-screen-sub">Enter your 4-digit PIN to continue</div>
+  <div class="pin-dots" id="pin-dots">
+    <div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div>
+    <div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div>
+  </div>
+  <div class="pin-error" id="pin-error"></div>
+  <div class="pin-pad">
+    <button class="pin-key" onclick="pinKey('1')">1</button>
+    <button class="pin-key" onclick="pinKey('2')">2</button>
+    <button class="pin-key" onclick="pinKey('3')">3</button>
+    <button class="pin-key" onclick="pinKey('4')">4</button>
+    <button class="pin-key" onclick="pinKey('5')">5</button>
+    <button class="pin-key" onclick="pinKey('6')">6</button>
+    <button class="pin-key" onclick="pinKey('7')">7</button>
+    <button class="pin-key" onclick="pinKey('8')">8</button>
+    <button class="pin-key" onclick="pinKey('9')">9</button>
+    <button class="pin-key empty"></button>
+    <button class="pin-key" onclick="pinKey('0')">0</button>
+    <button class="pin-key del" onclick="pinBackspace()">⌫</button>
+  </div>
+  <button style="background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;margin-top:8px;font-family:inherit" id="pin-cancel-btn" onclick="pinCancel()">Cancel</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── DATA LAYER (server-backed shared space: you + your agent) ───────
+// Events live behind /api (local JSON store by default). We keep a synchronous
+// in-memory CACHE (mirrored to localStorage for instant/offline render); mutations
+// write through to the API. A poll pulls changes so you + your agent see each other.
+// --- Personalize (optional): set these to your name + your agent's name ---
+const AGENT_NAME='your agent';         // e.g. 'Navi' — shown in Settings/toasts
+const ACTOR='owner';                   // the app writes as you; your agent uses the API directly
+const KEY_LS='focus_key';
+function getKey(){return localStorage.getItem(KEY_LS)||'';}
+function setKey(k){localStorage.setItem(KEY_LS,k);}
+async function api(path,opts={}){
+  const r=await fetch('/api'+path,{...opts,headers:{'content-type':'application/json','x-focus-key':getKey(),'x-focus-actor':ACTOR,...(opts.headers||{})}});
+  if(r.status===401){const e=new Error('unauthorized');e.code=401;throw e;}
+  if(!r.ok){throw new Error('HTTP '+r.status);}
+  const t=await r.text();return t?JSON.parse(t):null;
+}
+let CACHE=[]; try{CACHE=JSON.parse(localStorage.getItem('focus_events')||'[]');}catch{CACHE=[];}
+function _mirror(){localStorage.setItem('focus_events',JSON.stringify(CACHE));}
+const DB={
+  load(){return CACHE;},
+  get(){return CACHE;},
+  save(e){CACHE=e;_mirror();},
+  add(ev){CACHE.push(ev);_mirror();api('/events/'+encodeURIComponent(ev.id),{method:'PUT',body:JSON.stringify(ev)}).catch(()=>{});},
+  update(ev){const i=CACHE.findIndex(x=>x.id===ev.id);if(i>-1)CACHE[i]=ev;else CACHE.push(ev);_mirror();api('/events/'+encodeURIComponent(ev.id),{method:'PUT',body:JSON.stringify(ev)}).catch(()=>{});},
+  delete(id){CACHE=CACHE.filter(e=>e.id!==id);_mirror();api('/events/'+encodeURIComponent(id),{method:'DELETE'}).catch(()=>{});},
+};
+let CUR='today';                       // active screen, for poll re-render
+function rerenderCurrent(){({today:renderToday,week:renderWeek,month:renderMonth,year:renderYear,tasks:renderTasks,insights:renderInsights,settings:initSettings}[CUR]||renderToday)();}
+let SERVER_SETTINGS={};
+async function pull(rerender){
+  try{
+    const d=await api('/bootstrap');
+    CACHE=d.events||[]; _mirror();
+    if(d.settings){SERVER_SETTINGS=d.settings; if(typeof d.settings.proactiveLevel==='number'){localStorage.setItem('focus_proactive',d.settings.proactiveLevel); if(typeof initProactiveUI==='function')initProactiveUI();}}
+    if(rerender)rerenderCurrent();
+    return true;
+  }catch(e){ if(e&&e.code===401){showKeyGate();return false;} return true; }
+}
+// Access-key gate overlay (injected; no HTML edits needed)
+function showKeyGate(){
+  if(document.getElementById('key-gate'))return;
+  const d=document.createElement('div');d.id='key-gate';
+  d.style.cssText='position:fixed;inset:0;z-index:99999;background:var(--bg,#0f0f14);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-family:inherit;color:var(--text,#f0f0f8)';
+  d.innerHTML='<div style="font-size:24px;font-weight:800">Focus</div><div style="font-size:14px;color:var(--text2,#8888a4);max-width:300px;line-height:1.5">Enter the shared access key to sync your planner with '+AGENT_NAME+'.</div><input id="key-input" type="password" placeholder="Access key" autocomplete="off" style="width:260px;padding:12px 14px;border-radius:12px;border:1px solid var(--border2,#333);background:var(--bg2,#17171f);color:inherit;font-family:inherit;font-size:15px"><button id="key-go" style="width:260px;padding:12px;border-radius:12px;border:none;background:var(--accent,#6c63ff);color:#fff;font-size:15px;font-weight:700;cursor:pointer">Unlock</button><div id="key-err" style="color:#ef233c;font-size:13px;height:16px"></div>';
+  document.body.appendChild(d);
+  const submit=async()=>{const v=document.getElementById('key-input').value.trim();if(!v)return;setKey(v);const ok=await pull(false);if(ok!==false){d.remove();rerenderCurrent();}else{document.getElementById('key-err').textContent='Wrong key — try again.';}};
+  document.getElementById('key-go').onclick=submit;
+  document.getElementById('key-input').addEventListener('keydown',e=>{if(e.key==='Enter')submit();});
+  setTimeout(()=>{const i=document.getElementById('key-input');if(i)i.focus();},60);
+}
+// Proactive bar: how much your agent chimes in (0=off,1=low,2=normal,3=high). Shared setting.
+const PROACTIVE_LABELS=['Off','Low','Normal','High'];
+function getProactive(){const v=parseInt(localStorage.getItem('focus_proactive'));return isNaN(v)?2:v;}
+function capAgent(){return AGENT_NAME.charAt(0).toUpperCase()+AGENT_NAME.slice(1);}
+function initProactiveUI(){const lvl=getProactive();document.querySelectorAll('#proactive-opts .tone-opt').forEach(b=>b.classList.toggle('active',parseInt(b.dataset.lvl)===lvl));const sub=el('proactive-sub');if(sub)sub.textContent=capAgent()+': '+PROACTIVE_LABELS[lvl];const st=el('shared-title');if(st)st.textContent='Shared with '+AGENT_NAME;const pt=el('proactive-title');if(pt)pt.textContent=capAgent()+' proactivity';}
+function setProactive(lvl){lvl=Math.max(0,Math.min(3,lvl));localStorage.setItem('focus_proactive',lvl);initProactiveUI();api('/settings',{method:'PUT',body:JSON.stringify({proactiveLevel:lvl})}).catch(()=>{});toast(capAgent()+' proactivity: '+PROACTIVE_LABELS[lvl]);}
+
+// ── SETTINGS ──────────────────────────────────────────────────
+const SK='focus_settings';
+function loadSettings(){try{return JSON.parse(localStorage.getItem(SK)||'{}');}catch{return{};}}
+function saveSettingVal(k,v){const s=loadSettings();s[k]=v;localStorage.setItem(SK,JSON.stringify(s));}
+function getSetting(k,d){const s=loadSettings();return s[k]!==undefined?s[k]:d;}
+function saveSetting(k,v){saveSettingVal(k,v);}
+
+// ── CONSTANTS ─────────────────────────────────────────────────
+const CATEGORIES=['Work','Personal','Health','Finance','Social','Learning','Errands','Other'];
+const CAT_COLORS={Work:'#6c63ff',Personal:'#4cc9f0',Health:'#06d6a0',Finance:'#ffd60a',Social:'#ff6b9d',Learning:'#c77dff',Errands:'#ff9f1c',Other:'#8888a4'};
+const HL_COLORS=['#ffd60a','#06d6a0','#ff6b9d','#4cc9f0','#c77dff','#ff9f1c','#ef233c','#e0e0e0'];
+const HL_NAMES=['Yellow','Green','Pink','Blue','Purple','Orange','Red','White'];
+const RECURRENCES=[{val:'none',label:'Once'},{val:'daily',label:'Daily'},{val:'weekday',label:'Weekdays'},{val:'weekly',label:'Weekly'},{val:'biweekly',label:'Bi-weekly'},{val:'monthly',label:'Monthly'},{val:'quarterly',label:'Quarterly'},{val:'yearly',label:'Yearly'}];
+const PRIORITY_COLORS={high:'#ef233c',medium:'#ff9f1c',low:'#06d6a0'};
+const DAY_NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTH_NAMES=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTH_SHORT=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ACCENT_COLORS=[{val:'#6c63ff',name:'Purple'},{val:'#4cc9f0',name:'Cyan'},{val:'#06d6a0',name:'Mint'},{val:'#ff6b9d',name:'Pink'},{val:'#ff9f1c',name:'Amber'},{val:'#ef233c',name:'Red'},{val:'#ffd60a',name:'Yellow'},{val:'#c77dff',name:'Violet'}];
+const TONES=[
+  {val:'calm',  emoji:'🧘',label:'Calm',     greeting:['Good morning ☀️','Good afternoon 🌤️','Good evening 🌙']},
+  {val:'focus', emoji:'🎯',label:'Focus',    greeting:['Time to focus','Keep going','Wind down']},
+  {val:'motivate',emoji:'🔥',label:'Hyped',  greeting:['Rise & grind ☀️','Crush the afternoon 💪','You did great today 🌙']},
+  {val:'minimal',emoji:'◾',label:'Minimal', greeting:['Morning','Afternoon','Evening']},
+];
+const THEMES={
+  dark:{'--bg':'#0f0f14','--bg2':'#17171f','--bg3':'#1e1e28','--bg4':'#25252f','--border':'rgba(255,255,255,.07)','--border2':'rgba(255,255,255,.12)','--text':'#f0f0f8','--text2':'#8888a4','--text3':'#55556a'},
+  light:{'--bg':'#f5f5fa','--bg2':'#ffffff','--bg3':'#ebebf3','--bg4':'#dddde8','--border':'rgba(0,0,0,.07)','--border2':'rgba(0,0,0,.12)','--text':'#111118','--text2':'#555568','--text3':'#9999aa'},
+};
+
+// ── STATE ─────────────────────────────────────────────────────
+const STATE={weekOffset:0,monthOffset:0,yearOffset:0,selectedDate:null,editingId:null,editPri:'medium',editHL:'#ffd60a',editCat:'Personal',editRecur:'none',filterCat:'All',filterPri:'All'};
+
+// ── UTILS ─────────────────────────────────────────────────────
+function el(id){return document.getElementById(id);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2);}
+function dateKey(d){return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function parseDate(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+function sameDay(a,b){return dateKey(a)===dateKey(b);}
+function formatDate(d){return`${MONTH_NAMES[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;}
+function formatShort(d){return`${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;}
+function getWeekStart(d,offset=0){const r=new Date(d);r.setDate(r.getDate()-r.getDay()+offset*7);r.setHours(0,0,0,0);return r;}
+
+function getEventsForDate(dateStr){
+  const all=DB.get();const target=parseDate(dateStr);
+  return all.filter(ev=>{
+    if(ev.recurrence==='none'||!ev.recurrence)return ev.date===dateStr;
+    const start=parseDate(ev.date);
+    if(target<start)return false;
+    const endDate=ev.recurEnd?parseDate(ev.recurEnd):new Date(2099,0,1);
+    if(target>endDate)return false;
+    const diff=Math.round((target-start)/86400000);
+    switch(ev.recurrence){
+      case'daily':return true;
+      case'weekday':return target.getDay()!==0&&target.getDay()!==6;
+      case'weekly':return diff%7===0;
+      case'biweekly':return diff%14===0;
+      case'monthly':return target.getDate()===start.getDate();
+      case'quarterly':return target.getDate()===start.getDate()&&(target.getMonth()-start.getMonth())%3===0&&target.getMonth()>=start.getMonth();
+      case'yearly':return target.getDate()===start.getDate()&&target.getMonth()===start.getMonth();
+    }return false;
+  });
+}
+
+// ── THEME & ACCENT ────────────────────────────────────────────
+function applyTheme(theme){
+  const pref=theme==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):theme;
+  const t=THEMES[pref]||THEMES.dark;
+  Object.entries(t).forEach(([k,v])=>document.documentElement.style.setProperty(k,v));
+}
+function setTheme(val,elBtn){
+  saveSettingVal('theme',val);
+  document.querySelectorAll('.theme-opt').forEach(e=>e.classList.remove('active'));
+  elBtn.classList.add('active');applyTheme(val);toast('Theme updated');
+}
+function applyAccent(c){document.documentElement.style.setProperty('--accent',c);}
+function setAccent(c,elBtn){
+  saveSettingVal('accent',c);
+  document.querySelectorAll('.accent-opt').forEach(e=>e.classList.remove('active'));
+  elBtn.classList.add('active');applyAccent(c);toast('Accent updated');
+}
+
+// ── TONE ──────────────────────────────────────────────────────
+function getGreeting(){
+  const tone=getSetting('tone','calm');
+  const t=TONES.find(x=>x.val===tone)||TONES[0];
+  const h=new Date().getHours();
+  return h<12?t.greeting[0]:h<17?t.greeting[1]:t.greeting[2];
+}
+function setTone(val,elBtn){
+  saveSettingVal('tone',val);
+  document.querySelectorAll('.tone-opt').forEach(e=>e.classList.remove('active'));
+  elBtn.classList.add('active');renderToday();toast('Tone updated');
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────
+function go(screen){
+  CUR=screen;
+  if(screen==='settings'){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+    el('s-settings').classList.add('active');
+    el('fab').style.display='none';
+    initSettings();return;
+  }
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  el('s-'+screen).classList.add('active');
+  const nb=el('nav-'+screen);if(nb)nb.classList.add('on');
+  el('fab').style.display=(screen==='insights')?'none':'flex';
+  if(screen==='today')renderToday();
+  if(screen==='week')renderWeek();
+  if(screen==='month')renderMonth();
+  if(screen==='year')renderYear();
+  if(screen==='tasks')renderTasks();
+  if(screen==='insights')renderInsights();
+}
+
+// ── TODAY ─────────────────────────────────────────────────────
+function renderToday(){
+  const now=new Date(),dk=dateKey(now);
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  el('today-date-label').textContent=`${days[now.getDay()]}, ${formatDate(now)}`;
+  el('today-greeting').textContent=getGreeting();
+  const evs=getEventsForDate(dk).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  const done=evs.filter(e=>e.completedOn&&e.completedOn[dk]).length;
+  const total=evs.length;
+  const pct=total?Math.round((done/total)*100):0;
+  const circ=144.5;
+  el('progress-circle').style.strokeDashoffset=circ-(circ*pct/100);
+  el('progress-pct').textContent=pct+'%';
+  el('progress-label').textContent=total?`${done} of ${total} done`:'No tasks today';
+  el('progress-sub').textContent=total?(done===total?'🎉 All done!':`${total-done} remaining`):'Add something to get started';
+  el('today-list').innerHTML=evs.length===0
+    ?`<div style="text-align:center;padding:40px 16px;color:var(--text3);font-size:14px">No tasks today<br><span style="font-size:12px">Tap + to add one</span></div>`
+    :evs.map(ev=>eventItemHTML(ev,dk)).join('');
+}
+
+function eventItemHTML(ev,dk){
+  const isDone=ev.completedOn&&ev.completedOn[dk];
+  const priColor=PRIORITY_COLORS[ev.priority]||PRIORITY_COLORS.medium;
+  return`<div class="event-item" onclick="openEditModal('${ev.id}','${dk}')">
+    <div class="event-hl" style="background:${ev.color||'var(--accent)'}"></div>
+    <div class="event-check ${isDone?'done':''}" onclick="event.stopPropagation();toggleDone('${ev.id}','${dk}')">${isDone?'✓':''}</div>
+    <div class="event-body">
+      <div class="event-name ${isDone?'done':''}">${ev.name}</div>
+      <div class="event-meta">
+        ${ev.time?`<span>⏰ ${ev.time}${ev.timeEnd?' – '+ev.timeEnd:''}</span>`:''}
+        <span class="event-tag" style="background:${(CAT_COLORS[ev.category]||'#888')}22;color:${CAT_COLORS[ev.category]||'#888'}">${ev.category||'Other'}</span>
+        <span class="priority-dot" style="background:${priColor}"></span>
+        ${ev.recurrence&&ev.recurrence!=='none'?'<span style="font-size:10px;color:var(--text3)">🔁</span>':''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleDone(id,dk){
+  const evs=DB.get();const ev=evs.find(e=>e.id===id);if(!ev)return;
+  if(!ev.completedOn)ev.completedOn={};
+  ev.completedOn[dk]=!ev.completedOn[dk];
+  DB.update(ev);renderToday();
+}
+
+function quickAdd(){
+  const inp=el('quick-input');const name=inp.value.trim();if(!name)return;
+  DB.add({id:uid(),name,date:dateKey(new Date()),category:'Personal',priority:'medium',color:'#ffd60a',recurrence:'none',completedOn:{},time:'',timeEnd:'',notes:'',reminder:''});
+  inp.value='';renderToday();toast('Task added!');
+}
+
+// ── WEEK ──────────────────────────────────────────────────────
+function renderWeek(){
+  const start=getWeekStart(new Date(),STATE.weekOffset);
+  const end=addDays(start,6);
+  el('week-label').textContent=`${formatShort(start)} – ${formatShort(end)}`;
+  let html='';
+  for(let i=0;i<7;i++){
+    const d=addDays(start,i);const dk=dateKey(d);
+    const evs=getEventsForDate(dk);
+    const isToday=sameDay(d,new Date()),isSel=STATE.selectedDate===dk;
+    const dots=evs.slice(0,6).map(e=>`<div class="week-dot" style="background:${e.color||'var(--accent)'}"></div>`).join('');
+    html+=`<div class="week-day${isToday?' today':''}${isSel?' selected':''}" onclick="selectWeekDay('${dk}')">
+      <div class="week-day-name">${DAY_NAMES[d.getDay()]}</div>
+      <div class="week-day-num">${d.getDate()}</div>
+      <div class="week-dots">${dots}</div>
+    </div>`;
+  }
+  el('week-grid').innerHTML=html;
+  if(STATE.selectedDate)renderWeekDetail(STATE.selectedDate);
+}
+
+function selectWeekDay(dk){STATE.selectedDate=dk;renderWeek();}
+function renderWeekDetail(dk){
+  const d=parseDate(dk);
+  const evs=getEventsForDate(dk).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  el('week-detail-title').textContent=formatDate(d);
+  el('week-detail').innerHTML=evs.length===0
+    ?`<p style="font-size:13px;color:var(--text3);padding:12px 0">No tasks — tap + to add one</p>`
+    :evs.map(ev=>eventItemHTML(ev,dk)).join('');
+}
+function shiftWeek(dir){STATE.weekOffset+=dir;STATE.selectedDate=null;renderWeek();}
+
+// ── MONTH ─────────────────────────────────────────────────────
+function renderMonth(){
+  const now=new Date();
+  const d=new Date(now.getFullYear(),now.getMonth()+STATE.monthOffset,1);
+  const year=d.getFullYear(),month=d.getMonth();
+  el('month-label').textContent=`${MONTH_NAMES[month]} ${year}`;
+  el('month-weekdays').innerHTML=DAY_NAMES.map(n=>`<div class="month-wday">${n}</div>`).join('');
+  const firstDay=new Date(year,month,1).getDay();
+  const daysInMonth=new Date(year,month+1,0).getDate();
+  let html='';
+  for(let i=0;i<firstDay;i++){
+    const pd=new Date(year,month,1-firstDay+i);
+    html+=`<div class="month-cell other-month" onclick="selectMonthDay('${dateKey(pd)}')"><div class="month-cell-num">${pd.getDate()}</div></div>`;
+  }
+  for(let dd=1;dd<=daysInMonth;dd++){
+    const dk=`${year}-${String(month+1).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
+    const isToday=dk===dateKey(new Date()),isSel=STATE.selectedDate===dk;
+    const evs=getEventsForDate(dk);
+    const dots=evs.slice(0,4).map(e=>`<div class="month-dot" style="background:${e.color||'var(--accent)'}"></div>`).join('');
+    html+=`<div class="month-cell${isToday?' today':''}${isSel?' selected':''}" onclick="selectMonthDay('${dk}')">
+      <div class="month-cell-num">${dd}</div>
+      <div class="month-cell-dots">${dots}</div>
+    </div>`;
+  }
+  const total=Math.ceil((firstDay+daysInMonth)/7)*7;
+  for(let i=daysInMonth+firstDay+1;i<=total;i++){
+    const nd=new Date(year,month+1,i-daysInMonth-firstDay);
+    html+=`<div class="month-cell other-month" onclick="selectMonthDay('${dateKey(nd)}')"><div class="month-cell-num">${nd.getDate()}</div></div>`;
+  }
+  el('month-grid').innerHTML=html;
+  if(STATE.selectedDate)renderMonthDetail(STATE.selectedDate);
+}
+function selectMonthDay(dk){STATE.selectedDate=dk;renderMonth();}
+function renderMonthDetail(dk){
+  const evs=getEventsForDate(dk).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+  el('month-detail-title').style.display='block';
+  el('month-detail-title').textContent=formatDate(parseDate(dk));
+  el('month-day-events').innerHTML=evs.length===0
+    ?`<p style="font-size:13px;color:var(--text3);padding:8px 0">No events — tap + to add one</p>`
+    :evs.map(ev=>eventItemHTML(ev,dk)).join('');
+}
+function shiftMonth(dir){STATE.monthOffset+=dir;STATE.selectedDate=null;renderMonth();}
+
+// ── YEAR ──────────────────────────────────────────────────────
+function renderYear(){
+  const year=new Date().getFullYear()+STATE.yearOffset;
+  el('year-label').textContent=year;
+  const countByDate={},colorByDate={};
+  for(let m=0;m<12;m++){
+    const days=new Date(year,m+1,0).getDate();
+    for(let d=1;d<=days;d++){
+      const dk=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const evs=getEventsForDate(dk);
+      if(evs.length){countByDate[dk]=evs.length;colorByDate[dk]=evs[0].color||'var(--accent)';}
+    }
+  }
+  const maxCount=Math.max(1,...Object.values(countByDate));
+  let html='<div class="year-months">';
+  for(let m=0;m<12;m++){
+    const firstDay=new Date(year,m,1).getDay();
+    const daysInMonth=new Date(year,m+1,0).getDate();
+    html+=`<div class="year-month-block"><div class="year-month-name">${MONTH_NAMES[m]}</div><div class="year-month-grid">`;
+    for(let i=0;i<firstDay;i++)html+=`<div class="year-cell empty"></div>`;
+    for(let d=1;d<=daysInMonth;d++){
+      const dk=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const count=countByDate[dk]||0;
+      const isToday=dk===dateKey(new Date());
+      if(count>0){
+        const opacity=(0.2+(count/maxCount)*0.8).toFixed(2);
+        html+=`<div class="year-cell has-events" style="background:${colorByDate[dk]};opacity:${opacity}" onclick="selectYearDay('${dk}')" title="${count} event${count>1?'s':''}"></div>`;
+      } else {
+        html+=`<div class="year-cell${isToday?' today':''}" style="background:var(--bg3)" onclick="selectYearDay('${dk}')"></div>`;
+      }
+    }
+    html+='</div></div>';
+  }
+  el('year-heatmap').innerHTML=html+'</div>';
+}
+function selectYearDay(dk){
+  STATE.selectedDate=dk;
+  const d=parseDate(dk);const now=new Date();
+  STATE.monthOffset=(d.getFullYear()-now.getFullYear())*12+(d.getMonth()-now.getMonth());
+  go('month');
+}
+function shiftYear(dir){STATE.yearOffset+=dir;renderYear();}
+
+// ── TASKS ─────────────────────────────────────────────────────
+function renderTasks(){
+  const cats=['All',...CATEGORIES];
+  el('filter-bar').innerHTML=cats.map(c=>`<div class="filter-pill${STATE.filterCat===c?' active':''}" onclick="setFilter('${c}')">${c}</div>`).join('')
+    +['All','High','Medium','Low'].map((p,i)=>`<div class="filter-pill${STATE.filterPri===p?' active':''}" onclick="setPriFilter('${p}')" style="${i===0?'margin-left:8px':''}">${p==='All'?'All Priority':p+' ⬤'}</div>`).join('');
+  let evs=DB.get();
+  if(STATE.filterCat!=='All')evs=evs.filter(e=>e.category===STATE.filterCat);
+  if(STATE.filterPri!=='All')evs=evs.filter(e=>e.priority===STATE.filterPri.toLowerCase());
+  evs.sort((a,b)=>a.date.localeCompare(b.date));
+  if(evs.length===0){el('tasks-list').innerHTML=`<div style="text-align:center;padding:40px 0;color:var(--text3);font-size:14px">No tasks found</div>`;return;}
+  const grouped={};evs.forEach(ev=>{if(!grouped[ev.date])grouped[ev.date]=[];grouped[ev.date].push(ev);});
+  let html='';
+  Object.keys(grouped).sort().forEach(dk=>{
+    const d=parseDate(dk);const isToday=sameDay(d,new Date());
+    html+=`<div class="section-title" style="padding-left:0;margin-top:8px">${isToday?'Today — ':''}${formatDate(d)}</div>`;
+    html+=grouped[dk].map(ev=>eventItemHTML(ev,dk)).join('');
+  });
+  el('tasks-list').innerHTML=html;
+}
+function setFilter(cat){STATE.filterCat=cat;renderTasks();}
+function setPriFilter(pri){STATE.filterPri=pri;renderTasks();}
+
+// ── INSIGHTS ──────────────────────────────────────────────────
+function renderInsights(){
+  const evs=DB.get();
+  const catCount={};CATEGORIES.forEach(c=>catCount[c]=0);
+  evs.forEach(ev=>{catCount[ev.category]=(catCount[ev.category]||0)+1;});
+  const maxCat=Math.max(1,...Object.values(catCount));
+  el('insight-bars').innerHTML=CATEGORIES.filter(c=>catCount[c]>0).sort((a,b)=>catCount[b]-catCount[a]).map(c=>
+    `<div class="bar-row"><div class="bar-label" style="color:${CAT_COLORS[c]}">${c}</div><div class="bar-track"><div class="bar-fill" style="width:${(catCount[c]/maxCat*100).toFixed(0)}%;background:${CAT_COLORS[c]}"></div></div><div class="bar-val">${catCount[c]}</div></div>`
+  ).join('')||'<div style="color:var(--text3);font-size:13px">No data yet</div>';
+  const weekStart=getWeekStart(new Date());
+  const weekEvs=[];
+  for(let i=0;i<7;i++){const dk=dateKey(addDays(weekStart,i));weekEvs.push(...getEventsForDate(dk));}
+  const weekCat={};weekEvs.forEach(ev=>weekCat[ev.category]=(weekCat[ev.category]||0)+1);
+  drawDonut(weekCat);
+  const today=dateKey(new Date());const todayEvs=getEventsForDate(today);
+  const totalDone=evs.reduce((s,ev)=>s+Object.values(ev.completedOn||{}).filter(Boolean).length,0);
+  el('insight-stats').innerHTML=[
+    {val:evs.length,lbl:'Total tasks'},{val:totalDone,lbl:'Completed'},
+    {val:todayEvs.length,lbl:"Today's tasks"},{val:evs.filter(e=>e.recurrence&&e.recurrence!=='none').length,lbl:'Recurring'},
+  ].map(s=>`<div class="stat-box"><div class="stat-val">${s.val}</div><div class="stat-lbl">${s.lbl}</div></div>`).join('');
+  const dayCount=[0,0,0,0,0,0,0];
+  evs.forEach(ev=>{const d=parseDate(ev.date);dayCount[d.getDay()]++;});
+  const maxDay=Math.max(1,...dayCount);
+  el('insight-days').innerHTML=DAY_NAMES.map((n,i)=>
+    `<div class="bar-row"><div class="bar-label">${n}</div><div class="bar-track"><div class="bar-fill" style="width:${(dayCount[i]/maxDay*100).toFixed(0)}%;background:var(--accent)"></div></div><div class="bar-val">${dayCount[i]}</div></div>`
+  ).join('');
+}
+
+function drawDonut(catMap){
+  const canvas=el('donut-canvas');if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const total=Object.values(catMap).reduce((a,b)=>a+b,0);
+  ctx.clearRect(0,0,110,110);
+  if(total===0){ctx.beginPath();ctx.arc(55,55,40,0,Math.PI*2);ctx.strokeStyle='var(--bg3)';ctx.lineWidth=14;ctx.stroke();el('donut-legend').innerHTML='<div style="font-size:12px;color:var(--text3)">No events this week</div>';return;}
+  let startAngle=-Math.PI/2;
+  const entries=Object.entries(catMap).sort((a,b)=>b[1]-a[1]);
+  entries.forEach(([cat,count])=>{const slice=(count/total)*Math.PI*2;ctx.beginPath();ctx.moveTo(55,55);ctx.arc(55,55,40,startAngle,startAngle+slice);ctx.closePath();ctx.fillStyle=CAT_COLORS[cat]||'#888';ctx.fill();startAngle+=slice;});
+  ctx.beginPath();ctx.arc(55,55,26,0,Math.PI*2);ctx.fillStyle='var(--bg2)';ctx.fill();
+  ctx.fillStyle='var(--text)';ctx.font='bold 14px Inter,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(total,55,55);
+  el('donut-legend').innerHTML=entries.slice(0,5).map(([cat,count])=>`<div class="donut-legend-item"><div class="donut-legend-dot" style="background:${CAT_COLORS[cat]||'#888'}"></div>${cat}<span style="color:var(--text3);margin-left:auto">${count}</span></div>`).join('');
+}
+
+// ── ADD/EDIT MODAL ────────────────────────────────────────────
+function openAddModal(prefillDate){
+  STATE.editingId=null;
+  el('modal-title').textContent='New Event';el('delete-btn').style.display='none';
+  el('ev-name').value='';el('ev-date').value=prefillDate||dateKey(new Date());
+  el('ev-time').value='';el('ev-time-end').value='';el('ev-notes').value='';el('ev-reminder').value='';
+  STATE.editPri='medium';STATE.editHL='#ffd60a';STATE.editCat='Personal';STATE.editRecur='none';
+  buildModalControls();openModal('event-modal');setTimeout(()=>el('ev-name').focus(),200);
+}
+function openEditModal(id,dk){
+  const ev=DB.get().find(e=>e.id===id);if(!ev)return;
+  STATE.editingId=id;el('modal-title').textContent='Edit Event';el('delete-btn').style.display='flex';
+  el('ev-name').value=ev.name;el('ev-date').value=ev.date;el('ev-time').value=ev.time||'';
+  el('ev-time-end').value=ev.timeEnd||'';el('ev-notes').value=ev.notes||'';el('ev-reminder').value=ev.reminder||'';
+  STATE.editPri=ev.priority||'medium';STATE.editHL=ev.color||'#ffd60a';STATE.editCat=ev.category||'Personal';STATE.editRecur=ev.recurrence||'none';
+  buildModalControls();if(ev.recurEnd)el('ev-recur-end').value=ev.recurEnd;openModal('event-modal');
+}
+function buildModalControls(){
+  el('cat-opts').innerHTML=CATEGORIES.map(c=>`<div class="cat-opt${STATE.editCat===c?' active':''}" onclick="setCat('${c}',this)">${c}</div>`).join('');
+  document.querySelectorAll('.pri-opt').forEach(b=>{b.classList.remove('active');if(b.classList.contains(STATE.editPri))b.classList.add('active');});
+  el('hl-picker').innerHTML=HL_COLORS.map((c,i)=>`<div class="hl-opt${STATE.editHL===c?' active':''}" style="background:${c}" title="${HL_NAMES[i]}" onclick="setHL('${c}',this)"></div>`).join('');
+  el('recur-opts').innerHTML=RECURRENCES.map(r=>`<div class="recur-opt${STATE.editRecur===r.val?' active':''}" onclick="setRecur('${r.val}',this)">${r.label}</div>`).join('');
+  el('recur-end-wrap').style.display=(STATE.editRecur&&STATE.editRecur!=='none')?'block':'none';
+}
+function setCat(cat,elBtn){STATE.editCat=cat;document.querySelectorAll('.cat-opt').forEach(e=>e.classList.remove('active'));elBtn.classList.add('active');}
+function setPri(pri,elBtn){STATE.editPri=pri;document.querySelectorAll('.pri-opt').forEach(e=>e.classList.remove('active'));elBtn.classList.add('active');}
+function setHL(color,elBtn){STATE.editHL=color;document.querySelectorAll('.hl-opt').forEach(e=>e.classList.remove('active'));elBtn.classList.add('active');}
+function setRecur(val,elBtn){STATE.editRecur=val;document.querySelectorAll('.recur-opt').forEach(e=>e.classList.remove('active'));elBtn.classList.add('active');el('recur-end-wrap').style.display=val!=='none'?'block':'none';}
+
+function saveEvent(){
+  const name=el('ev-name').value.trim();if(!name){toast('Please enter a name');return;}
+  const date=el('ev-date').value;if(!date){toast('Please pick a date');return;}
+  const ev={id:STATE.editingId||uid(),name,date,time:el('ev-time').value,timeEnd:el('ev-time-end').value,category:STATE.editCat,priority:STATE.editPri,color:STATE.editHL,recurrence:STATE.editRecur,recurEnd:el('ev-recur-end').value||'',reminder:el('ev-reminder').value,notes:el('ev-notes').value.trim(),completedOn:STATE.editingId?(DB.get().find(e=>e.id===STATE.editingId)?.completedOn||{}):{}};
+  if(STATE.editingId){DB.update(ev);toast('Event updated!');}else{DB.add(ev);toast('Event added!');}
+  closeModal('event-modal');refreshCurrentScreen();
+}
+function deleteEvent(){
+  if(!STATE.editingId)return;
+  if(!confirm('Delete this event?'))return;
+  DB.delete(STATE.editingId);closeModal('event-modal');toast('Event deleted');refreshCurrentScreen();
+}
+function refreshCurrentScreen(){
+  const a=document.querySelector('.screen.active');if(!a)return;
+  const id=a.id.replace('s-','');
+  if(id==='today')renderToday();else if(id==='week')renderWeek();else if(id==='month')renderMonth();
+  else if(id==='year')renderYear();else if(id==='tasks')renderTasks();else if(id==='insights')renderInsights();
+}
+
+// ── SETTINGS SCREEN ───────────────────────────────────────────
+function initSettings(){
+  const theme=getSetting('theme','dark');
+  document.querySelectorAll('.theme-opt').forEach(e=>e.classList.remove('active'));
+  const to=el('theme-opt-'+theme);if(to)to.classList.add('active');
+  const hasPin=!!getSetting('pin','');
+  el('pin-toggle').checked=hasPin;
+  el('change-pin-row').style.display=hasPin?'flex':'none';
+  if(hasPin)el('pin-setting-sub').textContent='PIN is enabled — tap to disable';
+  el('notif-reminders').checked=getSetting('notif_reminders',true);
+  el('notif-daily').checked=getSetting('notif_daily',false);
+  el('notif-complete').checked=getSetting('notif_complete',true);
+  el('notif-recurring').checked=getSetting('notif_recurring',false);
+  // Accent picker
+  const currentAccent=getSetting('accent','#6c63ff');
+  el('accent-picker').innerHTML=ACCENT_COLORS.map(a=>`<div class="accent-opt${a.val===currentAccent?' active':''}" style="background:${a.val}" title="${a.name}" onclick="setAccent('${a.val}',this)"></div>`).join('');
+  // Tone opts
+  const currentTone=getSetting('tone','calm');
+  el('tone-opts').innerHTML=TONES.map(t=>`<div class="tone-opt${t.val===currentTone?' active':''}" onclick="setTone('${t.val}',this)"><span class="tone-emoji">${t.emoji}</span>${t.label}</div>`).join('');
+}
+
+function exportData(){
+  const data={events:DB.get(),settings:loadSettings(),exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`focus-backup-${dateKey(new Date())}.json`;a.click();toast('Data exported!');
+}
+function clearAllData(){if(!confirm('Delete ALL shared tasks? This clears them for BOTH you and your agent. Cannot be undone.'))return;const ids=CACHE.map(e=>e.id);CACHE=[];_mirror();ids.forEach(id=>api('/events/'+encodeURIComponent(id),{method:'DELETE'}).catch(()=>{}));toast('All tasks cleared');renderToday();}
+
+// ── PIN ───────────────────────────────────────────────────────
+let PIN_STATE={mode:null,input:'',confirm:'',step:'enter',onSuccess:null};
+
+function togglePINSetting(){
+  const hasPin=!!getSetting('pin','');const toggle=el('pin-toggle');
+  if(hasPin){openPINScreen('verify',()=>{saveSettingVal('pin','');toggle.checked=false;el('change-pin-row').style.display='none';el('pin-setting-sub').textContent='Require a 4-digit PIN to open the app';toast('PIN removed');});}
+  else{openPINScreen('set',null);}
+}
+function openPINSetup(mode){if(mode==='change'){openPINScreen('verify',()=>openPINScreen('set',null));}else{openPINScreen('set',null);}}
+function openPINScreen(mode,onSuccess){
+  PIN_STATE={mode,input:'',confirm:'',step:mode==='set'?'new':'enter',onSuccess};
+  updatePINUI();el('pin-screen').classList.add('show');
+  el('pin-cancel-btn').style.display=mode==='lock'?'none':'block';
+}
+function updatePINUI(){
+  const{mode,step,input}=PIN_STATE;
+  for(let i=0;i<4;i++)el('pd'+i).classList.toggle('filled',i<input.length);
+  el('pin-error').textContent='';
+  if(mode==='set'&&step==='new'){el('pin-screen-title').textContent='Set PIN';el('pin-screen-sub').textContent='Enter a new 4-digit PIN';}
+  else if(mode==='set'&&step==='confirm'){el('pin-screen-title').textContent='Confirm PIN';el('pin-screen-sub').textContent='Enter the same PIN again';}
+  else{el('pin-screen-title').textContent='Enter PIN';el('pin-screen-sub').textContent='Enter your 4-digit PIN to continue';}
+}
+function pinKey(digit){
+  if(PIN_STATE.input.length>=4)return;
+  PIN_STATE.input+=digit;updatePINUI();
+  if(PIN_STATE.input.length===4)setTimeout(processPIN,120);
+}
+function pinBackspace(){PIN_STATE.input=PIN_STATE.input.slice(0,-1);updatePINUI();}
+function pinCancel(){el('pin-screen').classList.remove('show');if(PIN_STATE.mode==='set')el('pin-toggle').checked=false;}
+function processPIN(){
+  const{mode,step,input,onSuccess}=PIN_STATE;
+  if(mode==='verify'||mode==='lock'){
+    if(input===getSetting('pin','')){el('pin-screen').classList.remove('show');if(onSuccess)onSuccess();}
+    else{el('pin-error').textContent='Incorrect PIN. Try again.';PIN_STATE.input='';const dots=el('pin-dots');dots.style.animation='none';dots.offsetHeight;dots.style.animation='shake .3s ease';updatePINUI();}
+    return;
+  }
+  if(mode==='set'&&step==='new'){PIN_STATE.confirm=input;PIN_STATE.input='';PIN_STATE.step='confirm';updatePINUI();return;}
+  if(mode==='set'&&step==='confirm'){
+    if(input===PIN_STATE.confirm){saveSettingVal('pin',input);el('pin-screen').classList.remove('show');el('pin-toggle').checked=true;el('change-pin-row').style.display='flex';el('pin-setting-sub').textContent='PIN is enabled — tap to disable';toast('PIN set!');}
+    else{el('pin-error').textContent="PINs don't match. Try again.";PIN_STATE.input='';PIN_STATE.step='new';PIN_STATE.confirm='';updatePINUI();}
+  }
+}
+
+// ── MODALS & TOAST ────────────────────────────────────────────
+function openModal(id){el(id).classList.add('open');}
+function closeModal(id){el(id).classList.remove('open');}
+document.querySelectorAll('.modal-wrap').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+let _tt;
+function toast(msg){const t=el('toast');t.textContent=msg;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),2500);}
+
+// ── REMINDERS ─────────────────────────────────────────────────
+function requestNotifications(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();}
+function checkReminders(){
+  if(!('Notification'in window)||Notification.permission!=='granted')return;
+  const now=new Date(),dk=dateKey(now);
+  getEventsForDate(dk).forEach(ev=>{
+    if(!ev.time||!ev.reminder)return;
+    const[h,m]=ev.time.split(':').map(Number);
+    const eventTime=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m);
+    const reminderTime=new Date(eventTime.getTime()-ev.reminder*60000);
+    if(Math.abs(now-reminderTime)<60000&&!localStorage.getItem(`r_${ev.id}_${dk}`)){
+      new Notification('Focus',{body:`${ev.name}${ev.reminder>0?` in ${ev.reminder} min`:' starting now'}`});
+      localStorage.setItem(`r_${ev.id}_${dk}`,'1');
+    }
+  });
+}
+
+// ── SEED ──────────────────────────────────────────────────────
+function seedIfEmpty(){
+  if(DB.get().length>0)return;
+  const today=dateKey(new Date()),tom=dateKey(addDays(new Date(),1));
+  [
+    {id:uid(),name:'Team standup',date:today,time:'09:00',timeEnd:'09:30',category:'Work',priority:'high',color:'#6c63ff',recurrence:'weekday',recurEnd:'',reminder:'10',notes:'Daily sync with team',completedOn:{}},
+    {id:uid(),name:'Gym session',date:today,time:'07:00',timeEnd:'08:00',category:'Health',priority:'medium',color:'#06d6a0',recurrence:'weekly',recurEnd:'',reminder:'30',notes:'',completedOn:{}},
+    {id:uid(),name:'Grocery run',date:today,time:'',timeEnd:'',category:'Errands',priority:'low',color:'#ff9f1c',recurrence:'none',recurEnd:'',reminder:'',notes:'Milk, eggs, coffee',completedOn:{}},
+    {id:uid(),name:'Review Q3 report',date:tom,time:'14:00',timeEnd:'15:00',category:'Work',priority:'high',color:'#ef233c',recurrence:'none',recurEnd:'',reminder:'60',notes:'',completedOn:{}},
+    {id:uid(),name:'Call with family',date:tom,time:'18:00',timeEnd:'',category:'Personal',priority:'medium',color:'#ff6b9d',recurrence:'weekly',recurEnd:'',reminder:'',notes:'',completedOn:{}},
+  ].forEach(s=>DB.add(s));
+}
+
+// ── BOOT ──────────────────────────────────────────────────────
+requestNotifications();
+setInterval(checkReminders,60000);
+applyTheme(getSetting('theme','dark'));
+applyAccent(getSetting('accent','#6c63ff'));
+initProactiveUI();
+// background sync so you + your agent see each other's changes (paused while the key gate is up)
+setInterval(()=>{ if(!document.getElementById('key-gate')&&getKey())pull(true); },15000);
+function startApp(){ renderToday(); if(getKey())pull(true); else showKeyGate(); }
+const _savedPin=getSetting('pin','');
+if(_savedPin&&getKey()){openPINScreen('lock',()=>{startApp();});}
+else{startApp();}
+
+// ── PWA ICON & MANIFEST ───────────────────────────────────────
+(function(){
+  function makeIcon(size){
+    const c=document.createElement('canvas');c.width=c.height=size;
+    const ctx=c.getContext('2d');
+    // Background
+    ctx.fillStyle='#0f0f14';
+    ctx.beginPath();ctx.roundRect(0,0,size,size,size*.22);ctx.fill();
+    // Accent circle
+    ctx.fillStyle='#6c63ff';
+    ctx.beginPath();ctx.arc(size/2,size/2,size*.36,0,Math.PI*2);ctx.fill();
+    // Checkmark
+    ctx.strokeStyle='#fff';ctx.lineWidth=size*.09;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.beginPath();
+    ctx.moveTo(size*.30,size*.50);
+    ctx.lineTo(size*.44,size*.64);
+    ctx.lineTo(size*.70,size*.36);
+    ctx.stroke();
+    return c.toDataURL('image/png');
+  }
+  const icon192=makeIcon(192);
+  const icon512=makeIcon(512);
+  document.getElementById('apple-icon').href=icon192;
+  const manifest={name:'Focus',short_name:'Focus',description:'Life & work planner',start_url:'.',display:'standalone',orientation:'portrait',background_color:'#0f0f14',theme_color:'#0f0f14',icons:[{src:icon192,sizes:'192x192',type:'image/png',purpose:'any maskable'},{src:icon512,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+  const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+  document.getElementById('pwa-manifest').href=URL.createObjectURL(blob);
+})();
+</script>
+</body>
+</html>

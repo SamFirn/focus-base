@@ -1,0 +1,8 @@
+.git/
+.gitignore
+*.md
+server.local.js
+.focus-key
+.focus-secret
+tasks.json
+node_modules/
